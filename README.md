@@ -6,7 +6,7 @@ Open source Laravel starter kit for building fintech apps.
 
 ## What you get
 
-- Sign up, log in and a 4-digit transaction PIN
+- Sign up, log in, email verification, password reset and a 4-digit transaction PIN
 - A naira wallet per user, stored in whole kobo
 - A double-entry ledger with `php artisan ledger:check`
 - Transfers that cannot overspend or run twice
@@ -28,6 +28,8 @@ php artisan serve
 ```
 
 Open http://localhost:8000 and log in with `ada@example.com`, `bola@example.com` or `admin@example.com`. The demo password is `password` and the PIN is `1234`.
+
+New accounts must verify their email before moving money. Mail is not sent by default: the link is written to `storage/logs/laravel.log`. Set the `MAIL_*` values in `.env` to send real email.
 
 To make one of your own users an admin:
 
@@ -73,7 +75,7 @@ This is a starting point, not a finished banking product.
 
 - Set `APP_ENV=production` and `APP_DEBUG=false`. The test payment lets anyone add money for free in any other environment.
 - Use PostgreSQL or MariaDB/MySQL, serve over HTTPS and set `SESSION_SECURE_COOKIE=true`.
-- Not included: email verification, password reset, two-factor login, KYC, withdrawals, refunds and fees.
+- Not included: two-factor login, KYC, withdrawals, refunds and fees.
 - Handling other people's money usually needs a licence. Check the rules where you operate.
 
 ## Tests
