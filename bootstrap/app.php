@@ -20,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Never keep a PIN in the session after a failed form.
-        $exceptions->dontFlash(['pin', 'pin_confirmation']);
+        $exceptions->dontFlash(['pin', 'pin_confirmation', 'code']);
 
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
