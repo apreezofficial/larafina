@@ -3,23 +3,31 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Wallet;
+use App\Services\Ledger;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
-    public function run(): void
+    /** Demo accounts, all with password "password" and PIN "1234". */
+    public function run(Ledger $ledger): void
     {
-        // User::factory(10)->create();
+        if (app()->isProduction()) {
+            throw new RuntimeException('Demo accounts must not be created in production.');
+        }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        foreach (['ada' => 50_000_00, 'bola' => 10_000_00, 'admin' => 0] as $name => $kobo) {
+            $user = User::query()->firstWhere('email', "{$name}@example.com")
+                ?? User::create(['name' => ucfirst($name), 'email' => "{$name}@example.com", 'password' => 'password', 'pin' => '1234']);
+
+            if ($kobo > 0) {
+                $ledger->move(Wallet::system(Wallet::FUNDING), $user->wallet, $kobo, 'funding', "demo:{$user->id}", 'Demo funds');
+            }
+
+            if ($name === 'admin') {
+                $user->forceFill(['is_admin' => true])->save();
+            }
+        }
     }
 }
