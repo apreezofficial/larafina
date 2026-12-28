@@ -11,4 +11,9 @@ class Fees
     {
         return Money::toKobo((string) config('wallet.fees.transfer'));
     }
+
+    public static function withdrawal(): int
+    {
+        return Money::toKobo((string) config('wallet.fees.withdrawal'));
+    }
 }

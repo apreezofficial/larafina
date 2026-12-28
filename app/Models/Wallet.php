@@ -13,6 +13,12 @@ class Wallet extends Model
 
     public const FEES = 'fees';
 
+    /** Money taken from users for withdrawals that are not yet paid or rejected. */
+    public const HELD = 'withdrawals';
+
+    /** Money that has left the platform for users' banks. */
+    public const BANK = 'bank';
+
     protected $guarded = ['id', 'balance'];
 
     protected $attributes = ['balance' => 0];

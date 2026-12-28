@@ -2,6 +2,30 @@
     <h1 class="text-2xl font-semibold">Admin</h1>
     <p class="text-sm">{{ $userCount }} {{ Str::plural('user', $userCount) }} · {{ \App\Support\Money::format($totalBalance) }} held</p>
 
+    @if ($withdrawals->isNotEmpty())
+        <h2 class="font-semibold">Pending withdrawals</h2>
+        <ul class="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white text-sm">
+            @foreach ($withdrawals as $withdrawal)
+                <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                    <div>
+                        <p class="font-medium">{{ \App\Support\Money::format($withdrawal->amount) }} · {{ $withdrawal->user->name }}</p>
+                        <p class="text-slate-500">{{ $withdrawal->bank_name }} · {{ $withdrawal->account_number }} · {{ $withdrawal->account_name }}</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <form method="post" action="{{ route('admin.withdrawals.paid', $withdrawal) }}">
+                            @csrf
+                            <button class="cursor-pointer rounded-lg bg-slate-900 px-3 py-1.5 text-white">Mark paid</button>
+                        </form>
+                        <form method="post" action="{{ route('admin.withdrawals.reject', $withdrawal) }}">
+                            @csrf
+                            <button class="cursor-pointer rounded-lg border border-slate-300 px-3 py-1.5">Reject</button>
+                        </form>
+                    </div>
+                </li>
+            @endforeach
+        </ul>
+    @endif
+
     <h2 class="font-semibold">Users</h2>
     <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
         <table class="w-full text-left text-sm">
