@@ -11,6 +11,7 @@ Open source Laravel starter kit for building fintech apps.
 - A double-entry ledger with `php artisan ledger:check`
 - Transfers that cannot overspend or run twice, with an optional flat fee
 - Add money with Paystack, Flutterwave, Bachs or Stripe
+- Withdrawals that an admin pays out by bank, with a flat fee (₦50 by default)
 - Transaction history and a basic admin page
 
 ## Requirements
@@ -46,6 +47,10 @@ php artisan user:admin you@example.com
 | `app/Payments/` | One file per payment gateway |
 | `app/Support/Money.php` | Kobo conversion and formatting |
 
+## Withdrawals
+
+A request takes the money (and `WALLET_WITHDRAWAL_FEE`) out of the wallet and holds it. **Nothing is sent to a bank automatically.** An admin transfers the money, then clicks "Mark paid" on the admin page. "Reject" refunds the user in full.
+
 ## Payment gateways
 
 Out of the box only the test payment is on. To use real gateways, list them in `.env` and add their keys:
@@ -75,7 +80,7 @@ This is a starting point, not a finished banking product.
 
 - Set `APP_ENV=production` and `APP_DEBUG=false`. The test payment lets anyone add money for free in any other environment.
 - Use PostgreSQL or MariaDB/MySQL, serve over HTTPS and set `SESSION_SECURE_COOKIE=true`.
-- Not included: two-factor login, KYC, withdrawals, refunds and fees.
+- Not included: two-factor login, KYC, automatic bank payouts and refunds of deposits.
 - Handling other people's money usually needs a licence. Check the rules where you operate.
 
 ## Tests

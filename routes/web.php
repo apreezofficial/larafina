@@ -12,6 +12,7 @@ use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\PinController;
 use App\Http\Controllers\TransferController;
 use App\Http\Controllers\WebhookController;
+use App\Http\Controllers\WithdrawalController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -36,6 +37,8 @@ Route::middleware('auth')->group(function () {
     Route::post('email/verification-notification', [EmailVerificationController::class, 'send'])->middleware('throttle:6,1')->name('verification.send');
 
     Route::middleware('verified')->group(function () {
+        Route::get('withdraw', [WithdrawalController::class, 'create'])->name('withdraw');
+        Route::post('withdraw', [WithdrawalController::class, 'store'])->middleware('throttle:10,1');
         Route::get('send', [TransferController::class, 'create'])->name('send');
         Route::post('send', [TransferController::class, 'store'])->middleware('throttle:10,1');
         Route::get('fund', [FundingController::class, 'create'])->name('fund');
@@ -48,7 +51,11 @@ Route::middleware('auth')->group(function () {
     Route::get('payments/{payment}/callback', [FundingController::class, 'callback'])->name('payments.callback');
     Route::get('payments/{payment}/fake', [FakeCheckoutController::class, 'show'])->name('fake.checkout');
     Route::post('payments/{payment}/fake', [FakeCheckoutController::class, 'pay'])->name('fake.pay');
-    Route::get('admin', AdminController::class)->middleware('admin')->name('admin');
+    Route::middleware('admin')->group(function () {
+        Route::get('admin', AdminController::class)->name('admin');
+        Route::post('admin/withdrawals/{withdrawal}/paid', [WithdrawalController::class, 'paid'])->name('admin.withdrawals.paid');
+        Route::post('admin/withdrawals/{withdrawal}/reject', [WithdrawalController::class, 'reject'])->name('admin.withdrawals.reject');
+    });
     Route::get('pin', [PinController::class, 'edit'])->name('pin.edit');
     Route::put('pin', [PinController::class, 'update'])->middleware('throttle:6,1')->name('pin.update');
 });

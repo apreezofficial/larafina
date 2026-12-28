@@ -8,5 +8,6 @@ return [
     // Flat fees in naira, e.g. "10" or "10.50". "0" means free.
     'fees' => [
         'transfer' => env('WALLET_TRANSFER_FEE', '0'),
+        'withdrawal' => env('WALLET_WITHDRAWAL_FEE', '50'),
     ],
 ];
