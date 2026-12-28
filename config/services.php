@@ -18,6 +18,25 @@ return [
         'key' => env('POSTMARK_API_KEY'),
     ],
 
+    'paystack' => [
+        'secret' => env('PAYSTACK_SECRET_KEY'),
+    ],
+
+    'flutterwave' => [
+        'secret' => env('FLUTTERWAVE_SECRET_KEY'),
+        'webhook_secret' => env('FLUTTERWAVE_SECRET_HASH'),
+    ],
+
+    'bachs' => [
+        'secret' => env('BACHS_SECRET_KEY'),
+        'webhook_secret' => env('BACHS_WEBHOOK_SECRET'),
+    ],
+
+    'stripe' => [
+        'secret' => env('STRIPE_SECRET_KEY'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+    ],
+
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],
