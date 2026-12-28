@@ -21,7 +21,7 @@
         <table class="w-full text-left text-sm">
             @foreach ($transactions as $transaction)
                 <tr class="border-b border-slate-100">
-                    <td class="px-4 py-2">{{ $transaction->entries->firstWhere('amount', '<', 0)?->wallet->user?->name ?? 'Funding' }} → {{ $transaction->entries->firstWhere('amount', '>', 0)?->wallet->user?->name }}</td>
+                    <td class="px-4 py-2">{{ $transaction->entries->firstWhere('amount', '<', 0)?->wallet->label() }} → {{ $transaction->entries->firstWhere('amount', '>', 0)?->wallet->label() }}</td>
                     <td class="px-4 py-2 text-slate-500">{{ $transaction->created_at->format('j M, H:i') }}</td>
                     <td class="px-4 py-2 text-right">{{ \App\Support\Money::format($transaction->amount) }}</td>
                 </tr>

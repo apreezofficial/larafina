@@ -11,6 +11,8 @@ class Wallet extends Model
     /** Money entering the platform from a payment provider is debited from this account. */
     public const FUNDING = 'funding';
 
+    public const FEES = 'fees';
+
     protected $guarded = ['id', 'balance'];
 
     protected $attributes = ['balance' => 0];
@@ -23,6 +25,12 @@ class Wallet extends Model
     public static function system(string $code): self
     {
         return self::query()->createOrFirst(['code' => $code]);
+    }
+
+    /** The owner's name, or what a system account is for. */
+    public function label(): string
+    {
+        return $this->user?->name ?? ucfirst((string) $this->code);
     }
 
     public function user(): BelongsTo
