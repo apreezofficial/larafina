@@ -15,7 +15,7 @@ Open source Laravel starter kit for building fintech apps.
 
 ## Requirements
 
-PHP 8.3+, Composer, Node 22+ and SQLite (or MySQL/PostgreSQL).
+PHP 8.3+, Composer and Node 22+. Uses SQLite by default; also tested on PostgreSQL and MariaDB.
 
 ## Getting started
 
@@ -55,7 +55,7 @@ php artisan user:admin you@example.com
 This is a starting point, not a finished banking product.
 
 - Set `APP_ENV=production` and `APP_DEBUG=false`. The test provider lets anyone add money for free in any other environment.
-- Use MySQL or PostgreSQL, serve over HTTPS and set `SESSION_SECURE_COOKIE=true`.
+- Use PostgreSQL or MariaDB/MySQL, serve over HTTPS and set `SESSION_SECURE_COOKIE=true`.
 - Not included: email verification, password reset, two-factor login, KYC, withdrawals, refunds and fees.
 - Handling other people's money usually needs a licence. Check the rules where you operate.
 
