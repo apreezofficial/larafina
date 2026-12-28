@@ -4,6 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Services\TwoFactor;
 use App\Support\Totp;
+use BaconQrCode\Renderer\Image\SvgImageBackEnd;
+use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\RendererStyle;
+use BaconQrCode\Writer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,12 +21,23 @@ class TwoFactorController extends Controller
         $enabled = $user->two_factor_confirmed_at !== null;
         $secret = $enabled ? null : $user->two_factor_secret;
 
+        $uri = $secret === null ? null : 'otpauth://totp/'.rawurlencode(config('app.name').':'.$user->email)
+            .'?secret='.$secret.'&issuer='.rawurlencode(config('app.name'));
+
         return view('two-factor', [
             'enabled' => $enabled,
             'secret' => $secret,
-            'uri' => $secret === null ? null : 'otpauth://totp/'.rawurlencode(config('app.name').':'.$user->email)
-                .'?secret='.$secret.'&issuer='.rawurlencode(config('app.name')),
+            'uri' => $uri,
+            'qr' => $uri === null ? null : $this->qrCode($uri),
         ]);
+    }
+
+    /** Drawn here, so the secret never goes to a QR service. */
+    private function qrCode(string $uri): string
+    {
+        $svg = (new Writer(new ImageRenderer(new RendererStyle(200, 4), new SvgImageBackEnd)))->writeString($uri);
+
+        return substr($svg, strpos($svg, '<svg')); // without the XML declaration, to sit inside HTML
     }
 
     public function store(Request $request): RedirectResponse

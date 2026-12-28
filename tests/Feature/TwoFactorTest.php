@@ -31,7 +31,7 @@ class TwoFactorTest extends TestCase
     {
         $this->actingAs($this->user)->post('/two-factor', ['password' => 'wrong'])->assertSessionHasErrors('password');
         $this->post('/two-factor', ['password' => 'secret-pass-1'])->assertRedirect('/two-factor');
-        $this->get('/two-factor')->assertSee($this->user->fresh()->two_factor_secret);
+        $this->get('/two-factor')->assertSee($this->user->fresh()->two_factor_secret)->assertSee('<svg', false);
         $this->post('/two-factor/confirm', ['code' => $this->code()])->assertRedirect('/two-factor');
         $codes = session('recovery_codes');
         $this->post('/logout');

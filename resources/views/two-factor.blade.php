@@ -17,7 +17,9 @@
             <x-button>Turn off</x-button>
         </form>
     @elseif ($secret)
-        <p class="text-sm">Add this key to your authenticator app, then enter the code it shows.</p>
+        <p class="text-sm">Scan this with your authenticator app, then enter the code it shows.</p>
+        <div class="w-fit rounded-xl border border-slate-200 bg-white p-2" role="img" aria-label="QR code">{!! $qr !!}</div>
+        <p class="text-sm text-slate-500">Or enter this key:</p>
         <p class="break-all rounded-xl border border-slate-200 bg-white p-4 font-mono text-sm">{{ $secret }}</p>
         <p class="text-sm"><a class="underline" href="{{ $uri }}">Open in authenticator app</a></p>
         <form method="post" action="{{ route('two-factor.confirm') }}" class="space-y-4">
