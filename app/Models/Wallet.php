@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Wallet extends Model
+{
+    /** Money entering the platform from a payment provider is debited from this account. */
+    public const FUNDING = 'funding';
+
+    protected $guarded = ['id', 'balance'];
+
+    protected $attributes = ['balance' => 0];
+
+    protected function casts(): array
+    {
+        return ['balance' => 'integer'];
+    }
+
+    public static function system(string $code): self
+    {
+        return self::query()->createOrFirst(['code' => $code]);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function entries(): HasMany
+    {
+        return $this->hasMany(Entry::class);
+    }
+}
