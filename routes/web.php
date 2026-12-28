@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Auth\EmailVerificationController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\DashboardController;
@@ -22,16 +24,27 @@ Route::middleware('guest')->group(function () {
     Route::post('register', [RegisterController::class, 'store'])->middleware('throttle:6,1');
     Route::get('login', [SessionController::class, 'create'])->name('login');
     Route::post('login', [SessionController::class, 'store']);
+    Route::get('forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('forgot-password', [PasswordResetController::class, 'email'])->middleware('throttle:6,1')->name('password.email');
+    Route::get('reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:6,1')->name('password.update');
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::get('email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+    Route::post('email/verification-notification', [EmailVerificationController::class, 'send'])->middleware('throttle:6,1')->name('verification.send');
+
+    Route::middleware('verified')->group(function () {
+        Route::get('send', [TransferController::class, 'create'])->name('send');
+        Route::post('send', [TransferController::class, 'store'])->middleware('throttle:10,1');
+        Route::get('fund', [FundingController::class, 'create'])->name('fund');
+        Route::post('fund', [FundingController::class, 'store'])->middleware('throttle:10,1');
+    });
+
     Route::post('logout', [SessionController::class, 'destroy'])->name('logout');
     Route::get('dashboard', DashboardController::class)->name('dashboard');
-    Route::get('send', [TransferController::class, 'create'])->name('send');
-    Route::post('send', [TransferController::class, 'store'])->middleware('throttle:10,1');
     Route::get('history', HistoryController::class)->name('history');
-    Route::get('fund', [FundingController::class, 'create'])->name('fund');
-    Route::post('fund', [FundingController::class, 'store'])->middleware('throttle:10,1');
     Route::get('payments/{payment}/callback', [FundingController::class, 'callback'])->name('payments.callback');
     Route::get('payments/{payment}/fake', [FakeCheckoutController::class, 'show'])->name('fake.checkout');
     Route::post('payments/{payment}/fake', [FakeCheckoutController::class, 'pay'])->name('fake.pay');

@@ -13,6 +13,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Changing the password signs out that user's other sessions.
+        $middleware->authenticateSessions();
         $middleware->alias(['admin' => EnsureAdmin::class]);
         $middleware->preventRequestForgery(except: ['webhooks/*']);
     })

@@ -7,5 +7,5 @@
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="remember" value="1"> Remember me</label>
         <x-button>Log in</x-button>
     </form>
-    <p class="text-sm"><a class="underline" href="{{ route('register') }}">Sign up</a></p>
+    <p class="text-sm"><a class="underline" href="{{ route('register') }}">Sign up</a> · <a class="underline" href="{{ route('password.request') }}">Forgot password?</a></p>
 </x-layout>

@@ -21,6 +21,8 @@ class DatabaseSeeder extends Seeder
             $user = User::query()->firstWhere('email', "{$name}@example.com")
                 ?? User::create(['name' => ucfirst($name), 'email' => "{$name}@example.com", 'password' => 'password', 'pin' => '1234']);
 
+            $user->forceFill(['email_verified_at' => $user->email_verified_at ?? now()])->save();
+
             if ($kobo > 0) {
                 $ledger->move(Wallet::system(Wallet::FUNDING), $user->wallet, $kobo, 'funding', "demo:{$user->id}", 'Demo funds');
             }

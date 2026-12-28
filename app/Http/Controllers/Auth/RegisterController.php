@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,6 +33,8 @@ class RegisterController extends Controller
 
         // The user and their wallet are created together or not at all.
         $user = DB::transaction(fn () => User::create($data));
+
+        event(new Registered($user)); // sends the verification email
 
         Auth::login($user);
         $request->session()->regenerate();
