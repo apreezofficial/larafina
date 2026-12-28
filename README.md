@@ -9,7 +9,7 @@ Open source Laravel starter kit for building fintech apps.
 - Sign up, log in, email verification, password reset and a 4-digit transaction PIN
 - A naira wallet per user, stored in whole kobo
 - A double-entry ledger with `php artisan ledger:check`
-- Transfers that cannot overspend or run twice
+- Transfers that cannot overspend or run twice, with an optional flat fee
 - Add money with Paystack, Flutterwave, Bachs or Stripe
 - Transaction history and a basic admin page
 

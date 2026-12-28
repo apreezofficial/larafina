@@ -5,7 +5,8 @@ namespace App\Http\Controllers;
 use App\Exceptions\LedgerException;
 use App\Models\User;
 use App\Rules\Amount;
-use App\Services\Ledger;
+use App\Services\Fees;
+use App\Services\SendMoney;
 use App\Services\TransactionPin;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
@@ -22,10 +23,11 @@ class TransferController extends Controller
             'wallet' => $request->user()->wallet,
             // Sent with the form so a double click or a retry moves the money once.
             'key' => old('key', (string) Str::uuid()),
+            'fee' => Fees::transfer(),
         ]);
     }
 
-    public function store(Request $request, Ledger $ledger, TransactionPin $pin): RedirectResponse
+    public function store(Request $request, SendMoney $money, TransactionPin $pin): RedirectResponse
     {
         $data = $request->validate([
             'email' => ['required', 'email'],
@@ -43,7 +45,7 @@ class TransferController extends Controller
         $amount = Money::toKobo($data['amount']);
 
         try {
-            $ledger->move($sender->wallet, $recipient->wallet, $amount, 'transfer', "transfer:{$sender->id}:{$data['key']}", $data['note'] ?? null);
+            $money->send($sender->wallet, $recipient->wallet, $amount, "transfer:{$sender->id}:{$data['key']}", $data['note'] ?? null);
         } catch (LedgerException $e) {
             throw ValidationException::withMessages(['amount' => $e->getMessage()]);
         }
