@@ -1,9 +1,14 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FakeCheckoutController;
+use App\Http\Controllers\FundingController;
+use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\PinController;
+use App\Http\Controllers\TransferController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -18,6 +23,15 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('logout', [SessionController::class, 'destroy'])->name('logout');
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('send', [TransferController::class, 'create'])->name('send');
+    Route::post('send', [TransferController::class, 'store'])->middleware('throttle:10,1');
+    Route::get('history', HistoryController::class)->name('history');
+    Route::get('fund', [FundingController::class, 'create'])->name('fund');
+    Route::post('fund', [FundingController::class, 'store'])->middleware('throttle:10,1');
+    Route::get('payments/{payment}/callback', [FundingController::class, 'callback'])->name('payments.callback');
+    Route::get('payments/{payment}/fake', [FakeCheckoutController::class, 'show'])->name('fake.checkout');
+    Route::post('payments/{payment}/fake', [FakeCheckoutController::class, 'pay'])->name('fake.pay');
+    Route::get('admin', AdminController::class)->middleware('admin')->name('admin');
     Route::get('pin', [PinController::class, 'edit'])->name('pin.edit');
     Route::put('pin', [PinController::class, 'update'])->middleware('throttle:6,1')->name('pin.update');
 });

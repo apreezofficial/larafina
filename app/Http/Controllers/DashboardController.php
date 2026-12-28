@@ -9,6 +9,11 @@ class DashboardController extends Controller
 {
     public function __invoke(Request $request): View
     {
-        return view('dashboard', ['wallet' => $request->user()->wallet]);
+        $wallet = $request->user()->wallet;
+
+        return view('dashboard', [
+            'wallet' => $wallet,
+            'entries' => $wallet->history()->limit(5)->get(),
+        ]);
     }
 }

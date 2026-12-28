@@ -34,4 +34,10 @@ class Wallet extends Model
     {
         return $this->hasMany(Entry::class);
     }
+
+    /** Newest first, with what is needed to name the other side. */
+    public function history(): HasMany
+    {
+        return $this->entries()->with('transaction.entries.wallet.user')->latest('id');
+    }
 }
