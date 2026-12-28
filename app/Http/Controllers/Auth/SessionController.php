@@ -32,13 +32,27 @@ class SessionController extends Controller
             throw ValidationException::withMessages(['email' => 'Too many attempts. Try again in '.RateLimiter::availableIn($key).' seconds.']);
         }
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::validate($credentials)) {
             RateLimiter::hit($key);
 
             throw ValidationException::withMessages(['email' => 'Wrong email or password.']);
         }
 
         RateLimiter::clear($key);
+        $user = Auth::getLastAttempted();
+
+        if ($user->two_factor_confirmed_at !== null) {
+            $request->session()->put('login', [
+                'id' => $user->id,
+                'password' => $user->password,
+                'remember' => $request->boolean('remember'),
+                'at' => now()->timestamp,
+            ]);
+
+            return to_route('two-factor.challenge');
+        }
+
+        Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard'));

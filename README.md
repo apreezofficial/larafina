@@ -6,7 +6,7 @@ Open source Laravel starter kit for building fintech apps.
 
 ## What you get
 
-- Sign up, log in, email verification, password reset and a 4-digit transaction PIN
+- Sign up, log in, two-factor login, email verification, password reset and a 4-digit transaction PIN
 - A naira wallet per user, stored in whole kobo
 - A double-entry ledger with `php artisan ledger:check`
 - Transfers that cannot overspend or run twice, with an optional flat fee
@@ -80,7 +80,7 @@ This is a starting point, not a finished banking product.
 
 - Set `APP_ENV=production` and `APP_DEBUG=false`. The test payment lets anyone add money for free in any other environment.
 - Use PostgreSQL or MariaDB/MySQL, serve over HTTPS and set `SESSION_SECURE_COOKIE=true`.
-- Not included: two-factor login, KYC, automatic bank payouts and refunds of deposits.
+- Not included: KYC, automatic bank payouts and refunds of deposits.
 - Handling other people's money usually needs a licence. Check the rules where you operate.
 
 ## Tests

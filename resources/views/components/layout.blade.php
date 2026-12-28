@@ -17,6 +17,7 @@
                     <a href="{{ route('admin') }}">Admin</a>
                 @endif
                 <a href="{{ route('pin.edit') }}">PIN</a>
+                <a href="{{ route('two-factor') }}">2FA</a>
                 <form method="post" action="{{ route('logout') }}">
                     @csrf
                     <button class="cursor-pointer">Log out</button>
