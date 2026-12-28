@@ -12,6 +12,10 @@
         <nav class="mx-auto flex max-w-2xl flex-wrap items-center gap-4 px-4 py-3 text-sm">
             <a href="{{ url('/') }}" class="mr-auto text-base font-semibold">{{ config('app.name') }}</a>
             @auth
+                <a href="{{ route('history') }}">History</a>
+                @if (auth()->user()->is_admin)
+                    <a href="{{ route('admin') }}">Admin</a>
+                @endif
                 <a href="{{ route('pin.edit') }}">PIN</a>
                 <form method="post" action="{{ route('logout') }}">
                     @csrf
