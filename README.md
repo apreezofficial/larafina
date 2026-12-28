@@ -10,7 +10,7 @@ Open source Laravel starter kit for building fintech apps.
 - A naira wallet per user, stored in whole kobo
 - A double-entry ledger with `php artisan ledger:check`
 - Transfers that cannot overspend or run twice
-- Add money through a swappable payment provider
+- Add money with Paystack, Flutterwave, Bachs or Stripe
 - Transaction history and a basic admin page
 
 ## Requirements
@@ -41,20 +41,37 @@ php artisan user:admin you@example.com
 | --- | --- |
 | `app/Services/Ledger.php` | The only place balances change |
 | `app/Services/TransactionPin.php` | PIN check and lockout |
-| `app/Payments/` | Payment provider interface and the test provider |
+| `app/Payments/` | One file per payment gateway |
 | `app/Support/Money.php` | Kobo conversion and formatting |
 
-## Adding a real payment provider
+## Payment gateways
 
-1. Implement `App\Payments\PaymentProvider`. `isPaid()` must ask the gateway from your server and confirm the reference **and** the amount.
-2. Bind it in `App\Providers\AppServiceProvider` and set `PAYMENT_PROVIDER` in `.env`.
-3. Add a webhook route that verifies the gateway's signature and calls `FundWallet::credit()`. It is safe to call more than once.
+Out of the box only the test payment is on. To use real gateways, list them in `.env` and add their keys:
+
+```sh
+PAYMENT_GATEWAYS=paystack,stripe
+```
+
+| Gateway | `.env` keys | Webhook URL to set in their dashboard |
+| --- | --- | --- |
+| Paystack | `PAYSTACK_SECRET_KEY` | `/webhooks/paystack` |
+| Flutterwave (v3) | `FLUTTERWAVE_SECRET_KEY`, `FLUTTERWAVE_SECRET_HASH` | `/webhooks/flutterwave` |
+| Bachs | `BACHS_SECRET_KEY`, `BACHS_WEBHOOK_SECRET` | `/webhooks/bachs` |
+| Stripe | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | `/webhooks/stripe` |
+
+For Stripe, subscribe to `checkout.session.completed` and `checkout.session.async_payment_succeeded`. A wallet is only credited after the gateway's API confirms the status, reference, currency and exact amount.
+
+All payments are in naira. Check that your Stripe account can charge NGN. Bachs needs at least ₦100.
+
+The gateways are tested against faked responses that follow each provider's documentation. Run a payment with your own test keys before going live.
+
+To add another gateway, implement `App\Payments\PaymentGateway` and add it to `App\Payments\Gateways`.
 
 ## Before going live
 
 This is a starting point, not a finished banking product.
 
-- Set `APP_ENV=production` and `APP_DEBUG=false`. The test provider lets anyone add money for free in any other environment.
+- Set `APP_ENV=production` and `APP_DEBUG=false`. The test payment lets anyone add money for free in any other environment.
 - Use PostgreSQL or MariaDB/MySQL, serve over HTTPS and set `SESSION_SECURE_COOKIE=true`.
 - Not included: email verification, password reset, two-factor login, KYC, withdrawals, refunds and fees.
 - Handling other people's money usually needs a licence. Check the rules where you operate.

@@ -9,9 +9,13 @@ use App\Http\Controllers\FundingController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\PinController;
 use App\Http\Controllers\TransferController;
+use App\Http\Controllers\WebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
+
+// Called by the gateways. Each request is checked by signature, not by session.
+Route::post('webhooks/{gateway}', WebhookController::class)->whereIn('gateway', ['paystack', 'flutterwave', 'bachs', 'stripe'])->name('webhooks');
 
 Route::middleware('guest')->group(function () {
     Route::get('register', [RegisterController::class, 'create'])->name('register');

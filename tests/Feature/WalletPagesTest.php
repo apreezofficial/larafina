@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Payment;
 use App\Models\User;
-use App\Payments\PaymentProvider;
+use App\Payments\Gateways;
 use App\Services\Ledger;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -26,7 +26,7 @@ class WalletPagesTest extends TestCase
 
     private function fund(User $user, string $amount): Payment
     {
-        $this->actingAs($user)->post('/fund', ['amount' => $amount])->assertRedirect();
+        $this->actingAs($user)->post('/fund', ['amount' => $amount, 'gateway' => 'fake'])->assertRedirect();
         $payment = Payment::query()->latest('id')->first();
         $this->post(route('fake.pay', $payment))->assertRedirect(route('payments.callback', $payment));
         $this->get(route('payments.callback', $payment))->assertRedirect('/dashboard');
@@ -36,7 +36,7 @@ class WalletPagesTest extends TestCase
 
     public function test_adding_money_credits_once_and_only_after_payment(): void
     {
-        $this->actingAs($this->ada)->post('/fund', ['amount' => '100']);
+        $this->actingAs($this->ada)->post('/fund', ['amount' => '100', 'gateway' => 'fake']);
         $unpaid = Payment::first();
         $this->get(route('payments.callback', $unpaid));
         $this->assertSame(0, $this->ada->wallet->fresh()->balance);
@@ -63,7 +63,7 @@ class WalletPagesTest extends TestCase
         $this->app['env'] = 'production';
 
         $this->expectException(RuntimeException::class);
-        $this->app->make(PaymentProvider::class);
+        $this->app->make(Gateways::class)->get('fake');
     }
 
     public function test_sending_money_needs_the_pin_and_runs_once(): void
