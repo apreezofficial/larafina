@@ -15,7 +15,22 @@ class TwoFactorChallengeController extends Controller
 {
     public function create(Request $request): View|RedirectResponse
     {
-        return $this->pendingUser($request) ? view('auth.two-factor') : to_route('login');
+        $user = $this->pendingUser($request);
+
+        return $user ? view('auth.two-factor', ['method' => $user->twoFactorMethod()]) : to_route('login');
+    }
+
+    public function resend(Request $request, TwoFactor $twoFactor): RedirectResponse
+    {
+        $user = $this->pendingUser($request);
+
+        if ($user === null) {
+            return to_route('login');
+        }
+
+        $twoFactor->sendCode($user);
+
+        return back()->with('status', 'Code sent.');
     }
 
     public function store(Request $request, TwoFactor $twoFactor): RedirectResponse

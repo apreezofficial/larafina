@@ -23,6 +23,12 @@ class User extends Authenticatable implements MustVerifyEmail
         static::created(fn (User $user) => $user->wallet()->create());
     }
 
+    /** How this user receives second-step codes: app, sms or email. */
+    public function twoFactorMethod(): string
+    {
+        return $this->two_factor_method ?? 'app';
+    }
+
     public function wallet(): HasOne
     {
         return $this->hasOne(Wallet::class);

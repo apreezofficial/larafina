@@ -32,6 +32,7 @@ Route::middleware('guest')->group(function () {
     Route::post('login', [SessionController::class, 'store']);
     Route::get('two-factor-challenge', [TwoFactorChallengeController::class, 'create'])->name('two-factor.challenge');
     Route::post('two-factor-challenge', [TwoFactorChallengeController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('two-factor-challenge/resend', [TwoFactorChallengeController::class, 'resend'])->middleware('throttle:6,1')->name('two-factor.resend');
     Route::get('forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
     Route::post('forgot-password', [PasswordResetController::class, 'email'])->middleware('throttle:6,1')->name('password.email');
     Route::get('reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
@@ -73,6 +74,8 @@ Route::middleware('auth')->group(function () {
     Route::post('two-factor', [TwoFactorController::class, 'store'])->middleware('throttle:6,1');
     Route::post('two-factor/confirm', [TwoFactorController::class, 'confirm'])->middleware('throttle:10,1')->name('two-factor.confirm');
     Route::delete('two-factor', [TwoFactorController::class, 'destroy'])->middleware('throttle:6,1');
+    Route::post('two-factor/send', [TwoFactorController::class, 'send'])->middleware('throttle:6,1')->name('two-factor.send');
+    Route::post('two-factor/cancel', [TwoFactorController::class, 'cancel'])->name('two-factor.cancel');
     Route::get('pin', [PinController::class, 'edit'])->name('pin.edit');
     Route::put('pin', [PinController::class, 'update'])->middleware('throttle:6,1')->name('pin.update');
 });

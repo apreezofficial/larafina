@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\TwoFactor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,7 +19,7 @@ class SessionController extends Controller
         return view('auth.login');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, TwoFactor $twoFactor): RedirectResponse
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
@@ -48,6 +49,13 @@ class SessionController extends Controller
                 'remember' => $request->boolean('remember'),
                 'at' => now()->timestamp,
             ]);
+
+            try {
+                $twoFactor->sendCode($user);
+            } catch (ValidationException $e) {
+                // Still go on: a recovery code works when a message cannot be sent.
+                return to_route('two-factor.challenge')->withErrors($e->errors());
+            }
 
             return to_route('two-factor.challenge');
         }

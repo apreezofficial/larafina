@@ -11,7 +11,17 @@ use Illuminate\Validation\ValidationException;
 
 class TwoFactor
 {
-    /** Accepts a current app code or an unused recovery code, each only once. */
+    public function __construct(private Otp $otp) {}
+
+    /** Sends a code if this user gets them by SMS or email. */
+    public function sendCode(User $user): void
+    {
+        if ($user->twoFactorMethod() !== 'app') {
+            $this->otp->send($user, 'two-factor', $user->twoFactorMethod());
+        }
+    }
+
+    /** Accepts a current code or an unused recovery code, each only once. */
     public function verify(User $user, string $code): void
     {
         $key = "two-factor:{$user->id}";
@@ -23,7 +33,7 @@ class TwoFactor
         RateLimiter::hit($key, 300);
         $code = trim($code);
 
-        if (! (preg_match('/^\d{6}$/', $code) ? $this->useAppCode($user, $code) : $this->useRecoveryCode($user, $code))) {
+        if (! (preg_match('/^\d{6}$/', $code) ? $this->useCode($user, $code) : $this->useRecoveryCode($user, $code))) {
             throw ValidationException::withMessages(['code' => 'Wrong code.']);
         }
 
@@ -42,11 +52,19 @@ class TwoFactor
     public function disable(User $user): void
     {
         $user->forceFill([
+            'two_factor_method' => null,
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
             'two_factor_last_step' => null,
         ])->save();
+    }
+
+    private function useCode(User $user, string $code): bool
+    {
+        return $user->twoFactorMethod() === 'app'
+            ? $this->useAppCode($user, $code)
+            : $this->otp->check($user, 'two-factor', $code) !== null;
     }
 
     private function useAppCode(User $user, string $code): bool
