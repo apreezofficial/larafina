@@ -51,6 +51,20 @@ php artisan user:admin you@example.com
 
 A request takes the money (and `WALLET_WITHDRAWAL_FEE`) out of the wallet and holds it. **Nothing is sent to a bank automatically.** An admin transfers the money, then clicks "Mark paid" on the admin page. "Reject" refunds the user in full.
 
+## Email
+
+Set `MAIL_MAILER` and `MAIL_FROM_ADDRESS` in `.env`. The default, `log`, writes emails to `storage/logs/laravel.log`.
+
+| `MAIL_MAILER` | Also set |
+| --- | --- |
+| `smtp` | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` |
+| `resend` | `RESEND_API_KEY` |
+| `zeptomail` | `ZEPTOMAIL_TOKEN`, and `ZEPTOMAIL_URL` if your account shows a different one |
+| `postmark` | `POSTMARK_API_KEY` |
+| `mailgun` | `MAILGUN_DOMAIN`, `MAILGUN_SECRET` |
+
+SendGrid, Brevo and others work through `smtp`.
+
 ## Payment gateways
 
 Out of the box only the test payment is on. To use real gateways, list them in `.env` and add their keys:
