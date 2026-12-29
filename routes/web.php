@@ -11,13 +11,15 @@ use App\Http\Controllers\FakeCheckoutController;
 use App\Http\Controllers\FundingController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\PinController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\TransferController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\WebhookController;
 use App\Http\Controllers\WithdrawalController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/dashboard');
+Route::get('/', fn () => auth()->check() ? to_route('dashboard') : view('welcome'))->name('home');
 
 // Called by the gateways. Each request is checked by signature, not by session.
 Route::post('webhooks/{gateway}', WebhookController::class)->whereIn('gateway', ['paystack', 'flutterwave', 'bachs', 'stripe'])->name('webhooks');
@@ -52,6 +54,10 @@ Route::middleware('auth')->group(function () {
     Route::post('logout', [SessionController::class, 'destroy'])->name('logout');
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::get('history', HistoryController::class)->name('history');
+    Route::get('transactions/{transaction}', TransactionController::class)->name('transactions.show');
+    Route::get('profile', [ProfileController::class, 'edit'])->name('profile');
+    Route::put('profile', [ProfileController::class, 'update']);
+    Route::put('profile/password', [ProfileController::class, 'password'])->middleware('throttle:6,1')->name('profile.password');
     Route::get('payments/{payment}/callback', [FundingController::class, 'callback'])->name('payments.callback');
     Route::get('payments/{payment}/fake', [FakeCheckoutController::class, 'show'])->name('fake.checkout');
     Route::post('payments/{payment}/fake', [FakeCheckoutController::class, 'pay'])->name('fake.pay');

@@ -17,7 +17,7 @@ class SeederTest extends TestCase
         $this->seed();
 
         $this->assertSame(3, User::count());
-        $this->assertSame(5_000_000, User::firstWhere('email', 'ada@example.com')->wallet->balance);
+        $this->assertSame(3_550_000, User::firstWhere('email', 'ada@example.com')->wallet->balance);
         $this->assertTrue(User::firstWhere('email', 'admin@example.com')->is_admin);
         $this->assertSame([], (new Ledger)->check());
     }

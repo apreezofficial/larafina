@@ -12,7 +12,7 @@ Open source Laravel starter kit for building fintech apps.
 - Transfers that cannot overspend or run twice, with an optional flat fee
 - Add money with Paystack, Flutterwave, Bachs or Stripe
 - Withdrawals that an admin pays out by bank, with a flat fee (₦50 by default)
-- Transaction history and a basic admin page
+- Front page, dashboard, filterable history, receipts, profile and a basic admin page
 
 ## Requirements
 
