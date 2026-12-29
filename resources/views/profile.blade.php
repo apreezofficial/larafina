@@ -40,6 +40,7 @@
     </form>
 
     <ul class="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white text-sm font-medium">
+        <li><a href="{{ route('activity') }}" class="flex justify-between px-5 py-4"><span>Security activity</span><span aria-hidden="true">→</span></a></li>
         <li><a href="{{ route('pin.edit') }}" class="flex justify-between px-5 py-4"><span>Transaction PIN</span><span aria-hidden="true">→</span></a></li>
         <li><a href="{{ route('two-factor') }}" class="flex justify-between px-5 py-4"><span>Two-factor login</span><span class="text-slate-500">{{ $user->two_factor_confirmed_at ? 'On' : 'Off' }} →</span></a></li>
     </ul>

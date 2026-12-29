@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -58,6 +59,8 @@ Route::middleware('auth')->group(function () {
     Route::get('history', HistoryController::class)->name('history');
     Route::get('transactions/{transaction}', TransactionController::class)->name('transactions.show');
     Route::get('profile', [ProfileController::class, 'edit'])->name('profile');
+    Route::get('activity', [ActivityController::class, 'index'])->name('activity');
+    Route::post('activity/sign-out-others', [ActivityController::class, 'signOutOthers'])->middleware('throttle:6,1')->name('activity.sign-out-others');
     Route::post('phone', [PhoneController::class, 'send'])->middleware('throttle:6,1')->name('phone.send');
     Route::post('phone/verify', [PhoneController::class, 'verify'])->middleware('throttle:10,1')->name('phone.verify');
     Route::put('profile', [ProfileController::class, 'update']);

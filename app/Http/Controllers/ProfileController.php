@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\SecurityLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -31,6 +32,8 @@ class ProfileController extends Controller
 
         // Other sessions and "remember me" cookies stop working.
         $request->user()->forceFill(['password' => $data['password'], 'remember_token' => Str::random(60)])->save();
+
+        app(SecurityLog::class)->record($request->user(), 'Password changed');
 
         return to_route('profile')->with('status', 'Password changed.');
     }

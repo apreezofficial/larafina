@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\SecurityLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -23,6 +24,8 @@ class PinController extends Controller
 
         $request->user()->update(['pin' => $data['pin']]);
         RateLimiter::clear("pin:{$request->user()->id}");
+
+        app(SecurityLog::class)->record($request->user(), 'Transaction PIN changed');
 
         return to_route('dashboard')->with('status', 'PIN changed.');
     }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\Otp;
+use App\Services\SecurityLog;
 use App\Support\Phone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,6 +37,8 @@ class PhoneController extends Controller
         }
 
         $request->user()->forceFill(['phone' => $phone])->save();
+
+        app(SecurityLog::class)->record($request->user(), 'Phone number changed');
 
         return to_route('profile')->with('status', 'Phone verified.');
     }

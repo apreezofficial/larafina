@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\SecurityLog;
 use App\Services\TwoFactor;
 use App\Support\Totp;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
@@ -89,6 +90,8 @@ class TwoFactorController extends Controller
         $twoFactor->verify($user, $data['code']);
         $user->forceFill(['two_factor_confirmed_at' => now()])->save();
 
+        app(SecurityLog::class)->record($request->user(), 'Two-factor login turned on');
+
         return to_route('two-factor')
             ->with('status', 'Two-factor login is on.')
             ->with('recovery_codes', $twoFactor->newRecoveryCodes($user));
@@ -102,6 +105,8 @@ class TwoFactorController extends Controller
         ]);
         $twoFactor->verify($request->user(), $data['code']);
         $twoFactor->disable($request->user());
+
+        app(SecurityLog::class)->record($request->user(), 'Two-factor login turned off');
 
         return to_route('two-factor')->with('status', 'Two-factor login is off.');
     }
