@@ -9,6 +9,26 @@
         <x-button>Save</x-button>
     </form>
 
+    <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
+        <h2 class="font-semibold">Phone</h2>
+        @if ($user->phone)
+            <p class="text-sm text-slate-500">{{ $user->phone }} · verified</p>
+        @endif
+        @if (session('verifying_phone') || $errors->has('code'))
+            <form method="post" action="{{ route('phone.verify') }}" class="space-y-4">
+                @csrf
+                <x-field name="code" label="Code from SMS" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required />
+                <x-button>Verify</x-button>
+            </form>
+        @endif
+        <form method="post" action="{{ route('phone.send') }}" class="space-y-4">
+            @csrf
+            <x-field name="phone" label="{{ $user->phone ? 'New number' : 'Number' }}" type="tel" autocomplete="tel" required />
+            <x-field name="password" label="Your password" type="password" autocomplete="current-password" required />
+            <x-button>Send code</x-button>
+        </form>
+    </section>
+
     <form method="post" action="{{ route('profile.password') }}" class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
         @csrf
         @method('put')

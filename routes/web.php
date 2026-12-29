@@ -10,6 +10,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FakeCheckoutController;
 use App\Http\Controllers\FundingController;
 use App\Http\Controllers\HistoryController;
+use App\Http\Controllers\PhoneController;
 use App\Http\Controllers\PinController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TransactionController;
@@ -56,6 +57,8 @@ Route::middleware('auth')->group(function () {
     Route::get('history', HistoryController::class)->name('history');
     Route::get('transactions/{transaction}', TransactionController::class)->name('transactions.show');
     Route::get('profile', [ProfileController::class, 'edit'])->name('profile');
+    Route::post('phone', [PhoneController::class, 'send'])->middleware('throttle:6,1')->name('phone.send');
+    Route::post('phone/verify', [PhoneController::class, 'verify'])->middleware('throttle:10,1')->name('phone.verify');
     Route::put('profile', [ProfileController::class, 'update']);
     Route::put('profile/password', [ProfileController::class, 'password'])->middleware('throttle:6,1')->name('profile.password');
     Route::get('payments/{payment}/callback', [FundingController::class, 'callback'])->name('payments.callback');

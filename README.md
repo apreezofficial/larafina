@@ -65,6 +65,10 @@ Set `MAIL_MAILER` and `MAIL_FROM_ADDRESS` in `.env`. The default, `log`, writes 
 
 SendGrid, Brevo and others work through `smtp`.
 
+## SMS
+
+Set `SMS_DRIVER` to `termii` (`TERMII_API_KEY`, `TERMII_SENDER_ID`, `TERMII_URL`) or `twilio` (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`). The default, `log`, writes messages to the log and does not work in production.
+
 ## Payment gateways
 
 Out of the box only the test payment is on. To use real gateways, list them in `.env` and add their keys:
