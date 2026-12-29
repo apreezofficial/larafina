@@ -31,5 +31,11 @@ class DatabaseSeeder extends Seeder
                 $user->forceFill(['is_admin' => true])->save();
             }
         }
+
+        $wallet = fn (string $name) => User::query()->where('email', "{$name}@example.com")->firstOrFail()->wallet;
+
+        foreach ([['ada', 'bola', 5_000_00, 'Lunch'], ['bola', 'ada', 2_500_00, 'Data'], ['ada', 'bola', 12_000_00, 'Rent share']] as $i => [$from, $to, $kobo, $note]) {
+            $ledger->move($wallet($from), $wallet($to), $kobo, 'transfer', "demo-transfer:{$i}", $note);
+        }
     }
 }

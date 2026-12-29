@@ -9,6 +9,13 @@ class HistoryController extends Controller
 {
     public function __invoke(Request $request): View
     {
-        return view('history', ['entries' => $request->user()->wallet->history()->paginate(20)]);
+        $show = in_array($request->query('show'), ['in', 'out'], true) ? $request->query('show') : null;
+
+        $entries = $request->user()->wallet->history()
+            ->when($show, fn ($query) => $query->where('amount', $show === 'in' ? '>' : '<', 0))
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('history', ['entries' => $entries, 'show' => $show]);
     }
 }
